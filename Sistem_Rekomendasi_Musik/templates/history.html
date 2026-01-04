@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Rating - MusicAI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --navy-deep: #0f172a;
+            --accent-blue: #3498db;
+            --footer-dark: #020617;
+        }
+
+        body { 
+            background-color: var(--bg-body); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #1e293b;
+        }
+
+        /* Navbar Konsisten */
+        .navbar { 
+            background: rgba(15, 23, 42, 0.95); 
+            backdrop-filter: blur(10px);
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .navbar-brand, .nav-link { color: white !important; }
+
+        /* Header Riwayat */
+        .header-section {
+            background: var(--navy-deep);
+            background-image: linear-gradient(180deg, #1e293b 0%, var(--navy-deep) 100%);
+            color: white;
+            padding: 60px 0 80px;
+            border-radius: 0 0 50px 50px;
+            margin-bottom: 40px;
+        }
+
+        /* History Card */
+        .history-item { 
+            background: white; 
+            border-radius: 20px; 
+            border: none; 
+            transition: 0.3s; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .history-item:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1); 
+        }
+
+        .star-filled { color: #ffc107; }
+
+        .btn-delete { 
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* Footer Konsisten */
+        .footer-modern {
+            background: var(--footer-dark);
+            color: #94a3b8;
+            padding: 60px 0 40px;
+            margin-top: 100px;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #3498db;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3" href="/">
+            <i class="bi bi-headphones me-2" style="color: #3498db;"></i>MusicAI
+        </a>
+        <div class="navbar-nav ms-auto gap-2">
+            <a class="nav-link fw-semibold" href="/">Home</a>
+            <a class="nav-link fw-semibold" href="/top_rated">Top Rated</a>
+            <a class="nav-link active fw-bold border-bottom border-primary" href="/history">Riwayat</a>
+        </div>
+    </div>
+</nav>
+
+<div class="header-section text-center">
+    <div class="container">
+        <div class="mb-3">
+            <i class="bi bi-clock-history" style="font-size: 3rem; color: #3498db;"></i>
+        </div>
+        <h1 class="fw-800 display-5">Riwayat Rating Anda</h1>
+        <p class="opacity-75">Daftar album yang telah Anda berikan penilaian.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        {% if history %}
+            {% for h in history %}
+            <div class="col-md-6 mb-4">
+                <div class="card history-item p-3">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ h.image_url }}" class="rounded-4 shadow-sm me-3" width="90" height="90" style="object-fit: cover;">
+                        <div class="flex-grow-1">
+                            <h5 class="fw-800 mb-1">{{ h.album }}</h5>
+                            <p class="text-muted small mb-2"><i class="bi bi-person-fill"></i> {{ h.artist }}</p>
+                            <div class="star-rating">
+                                {% for i in range(h.rating|int) %}
+                                    <i class="bi bi-star-fill star-filled"></i>
+                                {% endfor %}
+                                <span class="ms-2 fw-bold text-dark">{{ h.rating }}/5</span>
+                            </div>
+                        </div>
+                        <div class="text-end ps-2">
+                            <div class="text-success small fw-bold mb-3">
+                                <i class="bi bi-check-circle-fill"></i> Recorded
+                            </div>
+                            
+                            <form action="/delete_rating" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus rating untuk album {{ h.album }}?')">
+                                <input type="hidden" name="album_name" value="{{ h.album }}">
+                                <button type="submit" class="btn btn-outline-danger btn-delete">
+                                    <i class="bi bi-trash3"></i> Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5 bg-white rounded-4 shadow-sm mt-2">
+                <i class="bi bi-journal-x display-1 text-muted opacity-25"></i>
+                <h4 class="text-muted mt-3">Belum ada riwayat rating.</h4>
+                <p class="text-muted small">Mulai berikan penilaian pada album di halaman Home.</p>
+                <a href="/" class="btn btn-primary rounded-pill px-4 mt-2">Mulai Sekarang</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<footer class="footer-modern text-center">
+    <div class="container">
+        <span class="footer-logo mb-2"><i class="bi bi-headphones me-2"></i>MusicAI</span>
+        <p class="mb-1 text-light">Kelola preferensi musik Anda untuk hasil rekomendasi yang lebih baik.</p>
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 30px 0;">
+        <p class="small mb-0 fw-bold">© 2026 MusicAI Team - Personal History</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

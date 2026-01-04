@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicAI - Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --navy-deep: #0f172a; 
+            --accent-blue: #3498db;
+            --footer-dark: #020617; 
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #1e293b;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(15, 23, 42, 0.95); 
+            backdrop-filter: blur(10px);
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: var(--navy-deep);
+            background-image: linear-gradient(180deg, #1e293b 0%, var(--navy-deep) 100%);
+            color: white;
+            padding: 100px 0;
+            border-radius: 0 0 60px 60px;
+            margin-bottom: 50px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .search-container {
+            max-width: 700px;
+            margin: 35px auto 0;
+        }
+
+        .search-input {
+            border-radius: 16px 0 0 16px;
+            border: none;
+            padding: 18px 30px;
+            font-size: 1rem;
+        }
+
+        .search-btn {
+            border-radius: 0 16px 16px 0;
+            background-color: #ffc107;
+            border: none;
+            padding: 0 35px;
+            color: #000;
+            font-weight: 800;
+        }
+
+        .album-card {
+            border: none;
+            border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: white;
+            padding: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .album-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.2);
+        }
+
+        .is-rated {
+            border: 2px solid #198754 !important;
+        }
+
+        .badge-rated {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: #198754;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            z-index: 10;
+        }
+
+        .btn-primary-custom {
+            background: var(--navy-deep);
+            color: white;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .footer-modern {
+            background: var(--footer-dark);
+            color: #94a3b8;
+            padding: 80px 0 40px;
+            margin-top: 100px;
+        }
+
+        .footer-logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #3498db; 
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        hr.footer-divider {
+            border-color: rgba(255,255,255,0.1);
+            margin: 40px 0 20px;
+        }
+
+        .empty-search, .empty-recs {
+            padding: 40px;
+            text-align: center;
+            background: white;
+            border-radius: 30px;
+            border: 2px dashed #e2e8f0;
+        }
+        
+        /* Style tambahan untuk kondisi All Rated */
+        .all-rated-box {
+            border-color: #198754 !important;
+            background-color: #f8fff9 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-3" href="/">
+                <i class="bi bi-headphones me-2" style="color: #3498db;"></i>MusicAI
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-3">
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="/top_rated">Top Rated</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold" href="/history">Riwayat Rating</a></li>
+                    
+                    {% if user.lower() == 'admin' %}
+                    <li class="nav-item">
+                        <a class="btn btn-sm btn-info rounded-pill px-3 fw-bold text-dark shadow-sm" href="/admin">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Admin Panel
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item ms-lg-3 border-start border-secondary ps-3">
+                        <span class="small text-light">Halo, <b>{{ user }}</b></span>
+                        <a href="/logout" class="btn btn-sm btn-outline-light ms-2 rounded-pill px-3">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section text-center">
+        <div class="container">
+            <div class="mb-3">
+                <i class="bi bi-headphones" style="font-size: 3.5rem; color: #3498db; text-shadow: 0 0 20px rgba(52, 152, 219, 0.5);"></i>
+            </div>
+            <h1 class="display-4 fw-800">Eksplorasi Musik Favoritmu</h1>
+            <p class="lead opacity-75">Beri rating album dan temukan rekomendasi yang sesuai seleramu.</p>
+
+            <div class="search-container">
+                <form action="/" method="GET" class="input-group">
+                    <input type="text" name="search" class="form-control search-input"
+                        placeholder="Cari nama album atau artis..." value="{{ search_query or '' }}">
+                    <button class="btn search-btn" type="submit">Cari</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        {% if not search_query %}
+            <h3 class="fw-bold mb-4 mt-2"><i class="bi bi-stars text-warning"></i> Rekomendasi Album Untukmu</h3>
+            
+            {% if recs %}
+                <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-4 mb-5">
+                    {% for r in recs %}
+                    <div class="col position-relative">
+                        <div class="album-card h-100 {% if r.album_name in rated_albums %}is-rated{% endif %}">
+                            {% if r.album_name in rated_albums %}
+                            <div class="badge-rated"><i class="bi bi-check-circle-fill"></i> Rated</div>
+                            {% endif %}
+                            <a href="/album/{{ r.album_name }}" class="text-decoration-none">
+                                <img src="{{ r.image_url }}" class="w-100 rounded-4 mb-3" alt="Cover" style="aspect-ratio: 1/1; object-fit: cover;">
+                                <h6 class="fw-bold mb-1 text-dark text-truncate">{{ r.album_name }}</h6>
+                                <p class="text-muted small mb-0">{{ r.artist }}</p>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% elif all_rated %}
+                <div class="empty-recs all-rated-box mb-5 shadow-sm">
+                    <i class="bi bi-check-all text-success" style="font-size: 4rem;"></i>
+                    <h4 class="fw-bold text-dark mt-2">Kamu Luar Biasa!</h4>
+                    <p class="mb-0 text-muted">Kamu telah memberikan rating pada semua album di katalog kami. <br> 
+                    Saat ini tidak ada rekomendasi baru, nantikan update album terbaru lainnya segera!</p>
+                </div>
+            {% else %}
+                <div class="empty-recs mb-5">
+                    <i class="bi bi-lightning-charge text-warning fs-1 opacity-50"></i>
+                    <p class="mt-3 mb-0 text-muted">Belum ada rekomendasi personal. <br> <b>Beri rating pada album populer</b> agar kami bisa mengenali seleramu!</p>
+                </div>
+            {% endif %}
+            <hr class="my-5">
+        {% endif %}
+
+        <h3 class="fw-bold mb-4">{% if search_query %}Hasil Pencarian: "{{ search_query }}"{% else %}Katalog Album{% endif %}</h3>
+        
+        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+            {% if albums %}
+                {% for a in albums %}
+                <div class="col position-relative">
+                    <div class="album-card h-100 {% if a.album_name in rated_albums %}is-rated{% endif %}">
+                        {% if a.album_name in rated_albums %}
+                        <div class="badge-rated"><i class="bi bi-check-circle-fill"></i> Rated</div>
+                        {% endif %}
+                        <a href="/album/{{ a.album_name }}" class="text-decoration-none">
+                            <img src="{{ a.image_url }}" class="w-100 rounded-4 mb-3" style="height: 220px; object-fit: cover;">
+                            <h6 class="fw-bold mb-1 text-dark text-truncate">{{ a.album_name }}</h6>
+                            <p class="text-muted small mb-3">{{ a.artist }}</p>
+                        </a>
+                        <form action="/rate" method="POST" class="d-flex gap-2">
+                            <input type="hidden" name="album_name" value="{{ a.album_name }}">
+                            <select name="rating" class="form-select form-select-sm bg-light border-0">
+                                <option value="5">5 ⭐</option>
+                                <option value="4">4 ⭐</option>
+                                <option value="3">3 ⭐</option>
+                                <option value="2">2 ⭐</option>
+                                <option value="1">1 ⭐</option>
+                            </select>
+                            <button class="btn btn-primary-custom btn-sm px-3">
+                                {% if a.album_name in rated_albums %}Update{% else %}Rate{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="empty-search shadow-sm">
+                        <i class="bi bi-search-heart text-muted mb-3" style="font-size: 4rem; opacity: 0.3;"></i>
+                        <h4 class="fw-bold text-dark">Ups! Album tidak ditemukan</h4>
+                        <p class="text-muted">Maaf, kami tidak dapat menemukan album atau artis dengan kata kunci <b>"{{ search_query }}"</b>.</p>
+                        <a href="/" class="btn btn-primary-custom px-4 py-2 mt-2">Lihat Semua Album</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="footer-modern text-center">
+        <div class="container">
+            <span class="footer-logo"><i class="bi bi-headphones me-2"></i>MusicAI</span>
+            <p class="mb-1 text-light">Platform rekomendasi musik cerdas untuk menemukan ritme terbaik dalam hidupmu.</p>
+            <p class="small opacity-50">Dibuat dengan Python Flask & Algoritma Pearson Correlation</p>
+            <hr class="footer-divider">
+            <p class="small mb-0 fw-bold">© 2026 MusicAI Team - Final Project UAS Sistem Rekomendasi</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
